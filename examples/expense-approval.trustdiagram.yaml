@@ -1,0 +1,38 @@
+trustdiagram: 1
+id: expense-approval
+kind: flow
+title: Expense claim — approval flow
+description: How an expense claim goes from submission to payment, with the two decisions that can send it back.
+model:
+  elements:
+    - { id: submitted, type: system, name: Claim submitted }
+    - { id: receipts, type: system, name: Receipts attached? }
+    - { id: ask, type: system, name: Ask for the receipts }
+    - { id: review, type: system, name: Manager review }
+    - { id: amount, type: system, name: Over €500? }
+    - { id: finance, type: system, name: Finance approval }
+    - { id: pay, type: system, name: Pay with next payroll }
+    - { id: done, type: system, name: Claim closed }
+  relations:
+    - { id: r1, from: submitted, to: receipts }
+    - { id: r2, from: receipts, to: review, label: "yes" }
+    - { id: r3, from: receipts, to: ask, label: "no" }
+    - { id: r4, from: ask, to: submitted, label: resubmit }
+    - { id: r5, from: review, to: amount }
+    - { id: r6, from: amount, to: finance, label: "yes" }
+    - { id: r7, from: amount, to: pay, label: "no" }
+    - { id: r8, from: finance, to: pay }
+    - { id: r9, from: pay, to: done }
+layout:
+  nodes:
+    submitted: { x: 200, y: 20, w: 180, h: 44, shape: general.terminator }
+    receipts: { x: 200, y: 100, w: 180, h: 80, shape: general.diamond }
+    ask: { x: 440, y: 115, w: 170, h: 50, shape: general.box }
+    review: { x: 200, y: 215, w: 180, h: 50, shape: general.box }
+    amount: { x: 200, y: 300, w: 180, h: 80, shape: general.diamond }
+    finance: { x: 440, y: 315, w: 170, h: 50, shape: general.box }
+    pay: { x: 200, y: 415, w: 180, h: 50, shape: general.box }
+    done: { x: 200, y: 500, w: 180, h: 44, shape: general.terminator }
+  edges:
+    r4: { points: [[525, 42]] }
+    r8: { points: [[525, 440]] }

@@ -1,9 +1,9 @@
 {
   "id": "trustdiagram",
   "name": "TrustDiagram",
-  "version": "0.10.3",
+  "version": "0.11.0",
   "minAppVersion": "1.8.7",
-  "description": "Architecture diagrams as code: render and edit trustdiagram blocks, checked against their model.",
+  "description": "Diagrams as readable YAML blocks, edited with the mouse: flowcharts, processes, org charts and architecture.",
   "author": "Blooo",
   "authorUrl": "https://blooo.io",
   "isDesktopOnly": true

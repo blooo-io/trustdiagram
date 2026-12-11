@@ -1,20 +1,28 @@
 # TrustDiagram
 
-**Architecture diagrams as code. Never trust a drawing. Always verify the model.**
+**Diagrams you can read as text and arrange with the mouse, in Obsidian and in Confluence.**
 
-TrustDiagram turns a short YAML block into an architecture diagram, in Obsidian and in Confluence. The block is the single source of truth. Code checks every box and every arrow before anything is drawn, so no diagram shows what the model does not say.
+Flowcharts, processes, org charts, networks and software architecture. Each diagram is a short YAML block in your note or page. It is drawn live, and a full-screen editor lets you drag, connect and restyle shapes. Every change made with the mouse is written back into the same block, to the pixel.
 
 Free to use, by [Blooo](https://blooo.io). This plugin is closed source.
 
-![An online shop, container view, rendered by TrustDiagram from examples/online-shop.trustdiagram.yaml](examples/renders/online-shop.svg)
+| Flowchart | Org chart with a display rule |
+|---|---|
+| ![Expense claim approval flow](examples/renders/expense-approval.svg) | ![Organisation chart, teams that are hiring highlighted](examples/renders/org-chart.svg) |
 
-*Rendered from [`examples/online-shop.trustdiagram.yaml`](examples/online-shop.trustdiagram.yaml): no position written by hand, everything placed and checked by code.*
+![Customer onboarding process with one swimlane per team](examples/renders/customer-onboarding.svg)
 
 ## Why
 
-A drawing can say anything. Boxes get copied, arrows point to systems that were renamed long ago, and nobody can tell what is real. In a review, a diagram should be evidence, not a promise.
+Diagram tools usually make you choose. With Mermaid, the diagram is readable text, but the tool decides the layout. With draw.io or Lucidchart, you control every box, but the diagram is a drawing that page history cannot show and an AI assistant cannot read.
 
-TrustDiagram applies Blooo's principle, *never trust, always verify*, to diagrams:
+TrustDiagram gives you both, and checks what it draws. See [how it compares](docs/comparison.md) with Mermaid, draw.io and Lucidchart, including when another tool fits better.
+
+- **Readable text, precise layout.** The block reads like a list: shapes, links, then positions. Page history shows exactly what changed.
+- **A real editor.** Shape libraries (general, flowchart, UML, C4, network, Kubernetes) and more than 11,000 icons (Lucide, Tabler, Material Symbols, Scaleway), sorted by category and searchable; formatting, layers, alignment, orthogonal routing.
+- **Data and display rules.** Give shapes properties such as a status or a headcount; rules recolor them and add an icon (a warning, a lock…) wherever a condition holds, like conditional formatting.
+
+For architecture diagrams, TrustDiagram applies Blooo's principle, *never trust, always verify*:
 
 - **Verified by code.** Each block is checked against a published JSON Schema, then against semantic rules: every arrow must join two declared elements, ids are unique, classes and layers exist. An error stops the rendering and points to the line.
 - **Never imagined.** Everything drawn comes from the model. An LLM, or a person, cannot add a box that the model does not declare: the validator rejects it.
@@ -50,10 +58,10 @@ Without a `layout`, elements are placed automatically. Move them with the mouse 
 | ![CI/CD pipeline](examples/renders/ci-cd-pipeline.svg) | ![Photo sharing app](examples/renders/photo-sharing.svg) |
 | [`ci-cd-pipeline`](examples/ci-cd-pipeline.trustdiagram.yaml) | [`photo-sharing`](examples/photo-sharing.trustdiagram.yaml) |
 
-| System context (C4 level 1) | Display rules |
+| System context (C4 level 1) | Icons, and display rules that add an icon |
 |---|---|
-| ![Library loan system](examples/renders/library-context.svg) | ![Display rules](examples/renders/regles.svg) |
-| [`library-context`](examples/library-context.trustdiagram.yaml) | [`regles`](examples/regles.trustdiagram.yaml) |
+| ![Library loan system](examples/renders/library-context.svg) | ![Customer portal drawn with icons; rules flag the degraded database and personal data](examples/renders/customer-portal.svg) |
+| [`library-context`](examples/library-context.trustdiagram.yaml) | [`customer-portal`](examples/customer-portal.trustdiagram.yaml) |
 
 ## Features
 
@@ -61,7 +69,7 @@ Without a `layout`, elements are placed automatically. Move them with the mouse 
 
 - **Obsidian plugin**: renders `trustdiagram` code blocks in notes, with a full-screen graphical editor and a zoomable viewer.
 - **Confluence app** (Atlassian Forge): a macro renders a code block of the page live and edits it with the same editor. Saving rewrites only that block, with version checks, draft protection and a 3-way merge when a colleague changed it meanwhile.
-- **Editor**: shape catalogue (general, C4, UML, network, Kubernetes), formatting, layers, alignment, orthogonal routing with line jumps.
+- **Editor**: shape catalogue (general, C4, UML, network, Kubernetes, and 11,000+ icons from Lucide, Tabler, Material Symbols and Scaleway), formatting, layers, alignment, orthogonal routing with line jumps.
 - **Data and display rules**: custom properties, reusable classes, `{{key}}` references in labels, "if… then…" rules (colours, stroke, icons), evaluated at every render.
 - **Layout verification**: `trustdiagram lint` and the Obsidian commands compute the layout as drawn and report overflowing text, arrows crossing boxes and overlapping labels, each with a fix hint, so an agent can check and correct a diagram in a loop.
 - **CLI**: `trustdiagram validate` in CI, `trustdiagram lint` for layout, `trustdiagram render` to SVG or PNG.

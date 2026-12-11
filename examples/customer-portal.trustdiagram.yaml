@@ -1,0 +1,48 @@
+# Example: an infrastructure view drawn with icons, and display rules that add an icon when a condition holds.
+trustdiagram: 1
+id: customer-portal
+kind: flow
+title: Customer portal — infrastructure
+description: >
+  How customer requests reach the order database, and what watches it. Shapes are icons from the built-in libraries;
+  display rules flag a degraded component and the components holding personal data.
+model:
+  elements:
+    - { id: customers, type: person, name: Customers }
+    - { id: portal, type: system, name: Customer portal }
+    - { id: lb, type: node, name: Load balancer }
+    - { id: app-a, type: node, name: App server A }
+    - { id: app-b, type: node, name: App server B }
+    - { id: db, type: datastore, name: Orders database, properties: { status: degraded, data: personal } }
+    - { id: backup, type: datastore, name: Nightly backup, properties: { data: personal } }
+    - { id: mail, type: system, name: Email service, properties: { data: personal } }
+    - { id: monitoring, type: system, name: Monitoring }
+  relations:
+    - { id: r1, from: customers, to: portal, label: HTTPS }
+    - { id: r2, from: portal, to: lb }
+    - { id: r3, from: lb, to: app-a }
+    - { id: r4, from: lb, to: app-b }
+    - { id: r5, from: app-a, to: db, label: SQL }
+    - { id: r6, from: app-b, to: db, label: SQL }
+    - { id: r7, from: db, to: backup, label: every night }
+    - { id: r8, from: app-b, to: mail, label: order emails }
+    - { id: r9, from: monitoring, to: lb, label: watches, mode: async }
+layout:
+  # Display rules: like conditional formatting, driven by the properties of each element.
+  rules:
+    - name: Degraded
+      when: { status: degraded }
+      then: { stroke: "#C0392B", icon: { name: triangle-alert, position: top-right, color: "#C0392B" } }
+    - name: Personal data
+      when: { data: personal }
+      then: { icon: { name: lock, position: top-left, color: "#5B6B7C" } }
+  nodes:
+    customers: { x: 0, y: 120, w: 120, h: 100, shape: lucide.users }
+    portal: { x: 200, y: 120, w: 120, h: 100, shape: lucide.monitor-smartphone }
+    lb: { x: 400, y: 120, w: 120, h: 100, shape: tabler.load-balancer }
+    app-a: { x: 600, y: 20, w: 120, h: 100, shape: tabler.server }
+    app-b: { x: 600, y: 220, w: 120, h: 100, shape: tabler.server }
+    db: { x: 820, y: 120, w: 120, h: 100, shape: lucide.database }
+    backup: { x: 1040, y: 120, w: 120, h: 100, shape: lucide.archive }
+    mail: { x: 820, y: 320, w: 120, h: 100, shape: lucide.mail }
+    monitoring: { x: 400, y: 320, w: 120, h: 100, shape: lucide.activity }

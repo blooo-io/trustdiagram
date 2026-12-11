@@ -1,0 +1,55 @@
+trustdiagram: 1
+id: org-chart
+kind: flow
+title: Product company — organisation
+description: >
+  Teams and who they report to. Each team carries its headcount and whether it is hiring;
+  a display rule highlights the teams with open positions.
+model:
+  elements:
+    - { id: ceo, type: system, name: Executive team, tech: "{{headcount}} people", properties: { headcount: 3 } }
+    - { id: product, type: system, name: Product & Engineering, tech: "{{headcount}} people", properties: { headcount: 42 } }
+    - { id: revenue, type: system, name: Sales & Marketing, tech: "{{headcount}} people", properties: { headcount: 18 } }
+    - { id: ops, type: system, name: Operations, tech: "{{headcount}} people", properties: { headcount: 9 } }
+    - { id: platform, type: system, name: Platform, tech: "{{headcount}} people", properties: { headcount: 14, hiring: true } }
+    - { id: apps, type: system, name: Applications, tech: "{{headcount}} people", properties: { headcount: 22 } }
+    - { id: design, type: system, name: Design, tech: "{{headcount}} people", properties: { headcount: 6, hiring: true } }
+    - { id: sales, type: system, name: Sales, tech: "{{headcount}} people", properties: { headcount: 11 } }
+    - { id: marketing, type: system, name: Marketing, tech: "{{headcount}} people", properties: { headcount: 7 } }
+    - { id: finance, type: system, name: Finance & HR, tech: "{{headcount}} people", properties: { headcount: 9 } }
+  relations:
+    - { id: r1, from: ceo, to: product }
+    - { id: r2, from: ceo, to: revenue }
+    - { id: r3, from: ceo, to: ops }
+    - { id: r4, from: product, to: platform }
+    - { id: r5, from: product, to: apps }
+    - { id: r6, from: product, to: design }
+    - { id: r7, from: revenue, to: sales }
+    - { id: r8, from: revenue, to: marketing }
+    - { id: r9, from: ops, to: finance }
+layout:
+  rules:
+    - name: Hiring
+      when: { hiring: true }
+      then: { fill: "#EAF4E4", stroke: "#3F7A3A", icon: { name: users, position: top-right, color: "#3F7A3A" } }
+  nodes:
+    ceo: { x: 450, y: 20, w: 180, h: 64, shape: general.card }
+    product: { x: 170, y: 150, w: 180, h: 64, shape: general.card }
+    revenue: { x: 610, y: 150, w: 240, h: 64, shape: general.card }
+    ops: { x: 910, y: 150, w: 180, h: 64, shape: general.card }
+    platform: { x: 0, y: 290, w: 160, h: 64, shape: general.card }
+    apps: { x: 180, y: 290, w: 160, h: 64, shape: general.card }
+    design: { x: 360, y: 290, w: 160, h: 64, shape: general.card }
+    sales: { x: 560, y: 290, w: 160, h: 64, shape: general.card }
+    marketing: { x: 740, y: 290, w: 160, h: 64, shape: general.card }
+    finance: { x: 920, y: 290, w: 160, h: 64, shape: general.card }
+  edges:
+    r1: { points: [[470, 117], [260, 117]], style: { end: none } }
+    r2: { points: [[540, 129], [730, 129]], style: { end: none } }
+    r3: { points: [[610, 105], [1000, 105]], style: { end: none } }
+    r4: { points: [[190, 252], [80, 252]], style: { end: none } }
+    r5: { sourcePort: [0.5, 1], targetPort: [0.5, 0], style: { end: none } }
+    r6: { points: [[330, 252], [440, 252]], style: { end: none } }
+    r7: { sourcePort: [0.125, 1], targetPort: [0.5, 0], style: { end: none } }
+    r8: { sourcePort: [0.875, 1], targetPort: [0.5, 0], style: { end: none } }
+    r9: { sourcePort: [0.5, 1], targetPort: [0.5, 0], style: { end: none } }

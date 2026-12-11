@@ -1,0 +1,58 @@
+trustdiagram: 1
+id: customer-onboarding
+kind: flow
+title: New customer — onboarding process
+description: Who does what between the signed order and go-live, one swimlane per team.
+model:
+  elements:
+    - id: lane-customer
+      type: zone
+      name: Customer
+      children:
+        - { id: sign, type: system, name: Signs the order }
+        - { id: kickoff, type: system, name: Attends the kickoff }
+        - { id: live, type: system, name: Goes live }
+    - id: lane-sales
+      type: zone
+      name: Sales
+      children:
+        - { id: handover, type: system, name: Hands over the account }
+    - id: lane-success
+      type: zone
+      name: Customer success
+      children:
+        - { id: schedule, type: system, name: Schedules the kickoff }
+        - { id: configure, type: system, name: Sets up the workspace }
+        - { id: training, type: system, name: Trains the users }
+    - id: lane-finance
+      type: zone
+      name: Finance
+      children:
+        - { id: invoice, type: system, name: Sends the first invoice }
+  relations:
+    - { id: r1, from: sign, to: handover }
+    - { id: r2, from: handover, to: schedule }
+    - { id: r3, from: handover, to: invoice }
+    - { id: r4, from: schedule, to: kickoff }
+    - { id: r5, from: kickoff, to: configure }
+    - { id: r6, from: configure, to: training }
+    - { id: r7, from: training, to: live }
+layout:
+  nodes:
+    lane-customer: { x: 0, y: 0, w: 1040, h: 100, shape: general.swimlane }
+    sign: { x: 70, y: 40, w: 160, h: 50, shape: general.rounded }
+    kickoff: { x: 470, y: 40, w: 160, h: 50, shape: general.rounded }
+    live: { x: 860, y: 40, w: 160, h: 50, shape: general.terminator }
+    lane-sales: { x: 0, y: 110, w: 1040, h: 100, shape: general.swimlane }
+    handover: { x: 70, y: 150, w: 160, h: 50, shape: general.rounded }
+    lane-success: { x: 0, y: 220, w: 1040, h: 100, shape: general.swimlane }
+    schedule: { x: 270, y: 260, w: 160, h: 50, shape: general.rounded }
+    configure: { x: 470, y: 260, w: 160, h: 50, shape: general.rounded }
+    training: { x: 670, y: 260, w: 160, h: 50, shape: general.rounded }
+    lane-finance: { x: 0, y: 330, w: 1040, h: 100, shape: general.swimlane }
+    invoice: { x: 70, y: 370, w: 160, h: 50, shape: general.rounded }
+  edges:
+    r3: { route: straight, sourcePort: [0.5, 1], targetPort: [0.5, 0] }
+    r4: { sourcePort: [0.5, 0], targetPort: [0, 0.5], points: [[350, 65]] }
+    r5: { route: straight, sourcePort: [0.5, 1], targetPort: [0.5, 0] }
+    r7: { sourcePort: [1, 0.5], targetPort: [0.5, 1], points: [[940, 285]] }
