@@ -94,16 +94,16 @@ layout:
     - { id: infra, name: Infrastructure }
     - { id: flux, name: Flux de données, visible: false, locked: true }
   nodes:                                         # clé = id d'élément
-    gw: { x: 320, y: 140, w: 160, h: 60, shape: aws.api-gateway, style: { fill: "#FFE6CC" } }
+    gw: { x: 320, y: 140, w: 160, h: 60, shape: tabler.api, style: { fill: "#FFE6CC" } }
   edges:                                         # clé = id de relation
     r1: { route: orthogonal, points: [[400, 260]], labelPos: [410, 250], style: { stroke: "#FF9900" } }
 ```
 
 - **Calques** : `layers` liste les calques du fond vers le dessus (`id`, `name`, `visible`, `locked`) ; `nodes.<id>.layer` range un élément **de premier niveau** dans un calque (ses enfants suivent ; une flèche suit sa source). Un calque masqué n'est **pas dessiné** au rendu (ni les flèches qui touchent ses éléments) mais garde sa place dans le placement automatique ; un calque verrouillé n'est pas modifiable dans l'éditeur. Un calque inconnu donne un avertissement.
 - **Ordre d'empilement** : `nodes.<id>.z` (entier, 0 par défaut) ; entre frères, ordre de dessin = calque, puis `z`, puis ordre du modèle.
-- `nodes.<id>` : `x`, `y` obligatoires (coin haut-gauche, **coordonnées absolues** en pixels, entiers) ; `w`, `h` optionnels ; `shape` au format `famille.nom` (`k8s.pod`, `c4.person`, `network.firewall` — voir « Formes ») ; `style` = paires clé/valeur libres.
+- `nodes.<id>` : `x`, `y` ensemble (coin haut-gauche, **coordonnées absolues** en pixels, entiers) : sans eux, la boîte est placée automatiquement mais garde `shape`, `style`, `z` et `layer` ; `w`, `h` optionnels ; `shape` au format `famille.nom` (`k8s.pod`, `c4.person`, `network.firewall` — voir « Formes ») ; `style` = paires clé/valeur libres.
 - `edges.<id>` : `route` (`orthogonal`, `straight`, `curved`), `points` (points de passage), `labelPos` (centre du libellé, coordonnées absolues ; par défaut, milieu de la longueur du tracé), `sourcePort` / `targetPort` (accroche figée sur le contour de la source / de la cible, position relative `[rx, ry]` avec des valeurs de 0 à 1 : `[1, 0.25]` = bord droit, au quart de la hauteur), `style`.
-- **Style** (`style` d'un nœud ou d'une flèche), clés lisibles : `fill` (couleur ou `none`), `stroke` (couleur du contour ou du trait), `width` (épaisseur, 0,5 à 8), `dash` (`solid`, `dashed`, `dotted`), `color` (couleur du texte), pour les boîtes `align` (position du texte : `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` ; par défaut `center`, et `top-left` pour une zone ou un groupe ; sans effet sur les formes à icône, dont le texte reste sous l'icône) et, pour les flèches, `start` / `end` (`none`, `block`, `open`, `diamond`, `oval` ; dans l'éditeur, des boutons dessinés en mode avancé). **Texte** (boîtes et flèches) : `size` (taille du nom en px, 8 à 48 ; 13 par défaut pour une boîte, 11 pour une flèche ; la `[technologie]` et les interlignes suivent la taille), `font` (`sans`, `serif`, `mono` ; par défaut la police de base `layout.font`), `bold` (`true` / `false` ; le nom d'une boîte est en gras par défaut, une flèche non), `italic` et `underline` (`true`). Exemple : `style: { size: 16, italic: true, bold: false }`. Une valeur hors limites donne un avertissement ; le rendu la borne ou l'ignore. Les clés de style maxGraph brutes restent acceptées.
+- **Style** (`style` d'un nœud ou d'une flèche), clés lisibles : `fill` (couleur ou `none`), `stroke` (couleur du contour ou du trait), `width` (épaisseur, 0,5 à 8), `dash` (`solid`, `dashed`, `dotted`), `color` (couleur du texte), pour les boîtes `align` (position du texte : `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` ; par défaut `center`, et `top-left` pour une zone ou un groupe ; sans effet sur les formes à icône, dont le texte reste sous l'icône) et, pour les flèches, `start` / `end` (`none`, `block`, `open`, `diamond`, `oval` ; dans l'éditeur, des boutons dessinés en mode avancé). **Texte** (boîtes et flèches) : `size` (taille du nom en px, 8 à 48 ; 13 par défaut pour une boîte, 11 pour une flèche ; la `[technologie]` et les interlignes suivent la taille), `font` (`sans`, `serif`, `mono` ; par défaut la police de base `layout.font`), `bold` (`true` / `false` ; le nom d'une boîte est en gras par défaut, une flèche non), `italic` et `underline` (`true`). Exemple : `style: { size: 16, italic: true, bold: false }`. Une valeur hors limites donne un avertissement ; le rendu la borne ou l'ignore. Les clés de style maxGraph brutes restent acceptées, sauf celles qui feraient charger une ressource (clés contenant `image`, comme `image` ou `indicatorImage`, `shape: image` ou `label`, valeur avec une adresse ou `url(…)`) : elles sont ignorées, car un schéma ne fait aucune requête réseau.
 - Chaque entrée tient **sur une ligne** (style flow YAML) pour garder la section courte et les diffs lisibles.
 - Une entrée dont l'id n'existe plus dans `model` est **orpheline** : elle produit un avertissement, est ignorée au rendu et conservée par la fusion.
 
@@ -121,6 +121,25 @@ layout:
 - `x`, `y`, `w`, `h` obligatoires (coordonnées absolues) ; `text` optionnel (`\n` = retour à la ligne) ; `style` = les mêmes clés lisibles qu'une boîte.
 - `shape`, parmi quatre : `general.sticky` (post-it, jaune pâle), `general.callout` (bulle), `general.text` (texte libre, sans contour, pas en gras), `general.step-number` (disque à l'encre du thème, texte blanc en gras). Une autre forme donne l'avertissement `Forme inconnue` et se dessine en `general.sticky`.
 - Dessinées au-dessus de tout et comprises dans le cadrage du dessin. Dans l'éditeur, les tuiles Annotation de la palette créent une note ; elle se déplace, se redimensionne, prend un format et son texte se modifie sur place comme une boîte, mais elle ne se relie pas.
+
+### Icônes importées (`layout.icons`)
+
+`layout.icons` contient une **copie nettoyée des icônes SVG** utilisées par les boîtes du schéma quand l'icône vient d'un pack importé par l'utilisateur (par exemple le pack AWS, téléchargé par l'utilisateur). Le bloc devient autonome : quiconque ouvre la note ou la page voit les icônes, sans le pack. TrustDiagram ne fournit pas ces icônes et ne les redistribue pas ; elles sont apportées par l'utilisateur.
+
+```yaml
+layout:
+  nodes:
+    queue: { x: 40, y: 40, shape: company.queue }
+  icons:                                         # clé = identifiant de forme, valeur = le SVG en une chaîne ; écrit en dernier dans layout
+    company.queue: "<svg viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"8\" fill=\"#C03A64\"/></svg>"
+```
+
+- **Clé** : `prefixe.nom`, selon `^[a-z0-9]+(\.[a-z0-9-]+)*$` ; une boîte l'utilise comme `shape`. Une clé égale à une forme intégrée est ignorée (la forme intégrée gagne). Dessinée comme une forme-icône intégrée : icône au-dessus du libellé.
+- **Limites** : 32 Ko par icône, 256 Ko pour toute la section (la limite de 512 Ko du bloc s'applique toujours).
+- **Robustesse** : une icône invalide (trop grande, vide après nettoyage, clé masquant une forme intégrée) donne un **avertissement** au chemin `/layout/icons/<clé>` et est ignorée, le bloc reste valide ; une boîte qui l'utilise retombe sur le traitement de `Forme inconnue`. Seule la structure est une erreur : une valeur qui n'est pas une chaîne, ou une clé hors du motif.
+- **Nettoyage** : à la lecture, les scripts, gestionnaires d'événements, références externes (`href` / `xlink:href` autres que `#id`, `url(http…)` dans les styles) et DTD / entités sont retirés ; les dégradés, `<defs>` et `<use href="#…">` sont conservés. Le SVG est toujours dessiné comme une image (`data:image/svg+xml`), jamais inséré dans la page. L'éditeur ne réécrit pas une icône que l'utilisateur n'a pas touchée.
+- **Import** : dans l'éditeur, la palette Formes importe un ZIP d'icônes SVG dans une bibliothèque conservée par l'hôte (stockage du navigateur dans Confluence, dossier du plugin dans Obsidian). Poser une icône en copie ici le SVG nettoyé. Réimporter un pack remplace la bibliothèque ; les schémas qui l'utilisent gardent leur copie.
+- **Anciennes versions** : la version du format reste `trustdiagram: 1`, mais une version de TrustDiagram plus ancienne **refuse** un bloc qui a `layout.icons` (clé inconnue). Mettez à jour tous les lecteurs (plugin, app, CLI) à la dernière version.
 
 ## Propriétés, classes et règles d'affichage
 
@@ -199,7 +218,7 @@ Le rendu tourne chez chaque lecteur (macro Confluence, Obsidian) : un bloc déme
 
 ## Placement automatique
 
-Tout élément **sans entrée** dans `layout.nodes` est placé automatiquement au rendu, de façon déterministe (même résultat dans Obsidian, Confluence et la CLI). Il n'est écrit dans `layout` (« figé ») que lorsqu'on le retouche ou qu'on lance « Figer la mise en page ». C'est ce qui garde `layout` court.
+Tout élément **sans position** dans `layout.nodes` (pas d'entrée, ou une entrée sans `x`/`y`) est placé automatiquement au rendu, de façon déterministe (même résultat dans Obsidian, Confluence et la CLI). Il n'est écrit dans `layout` (« figé ») que lorsqu'on le retouche ou qu'on lance « Figer la mise en page ». C'est ce qui garde `layout` court.
 
 Moteur : ELK `layered`, direction donnée par `layout.direction` (`right` par défaut ; `down`, `left`, `up` comme `LR`, `TB`, `RL`, `BT` en Mermaid), hiérarchie incluse, arêtes orthogonales, `randomSeed: 1`, espacement 40 px, marge des conteneurs : haut 40, gauche 20, bas 20, droite 20.
 
@@ -245,7 +264,7 @@ Catalogue V1 :
 - **Couleurs** : fond blanc, texte et bordure à l'encre du thème (voir « Thèmes ») ; le format posé à la main et les règles d'affichage les changent. Le champ `tags` n'existe plus : un bloc qui le contient est refusé, avec la marche à suivre (une propriété et une règle).
 - **Relations** : `mode: async` ou `event` → trait pointillé ; libellé affiché « `label` [`protocol`] ».
 - **Forme inconnue** (faute de frappe, ou famille non fournie) : la forme par défaut du type est utilisée et un avertissement `Forme inconnue : "…"` est émis.
-- **Pas d'icônes cloud AWS / Azure / GCP en V1.** Les icônes et stencils de draw.io ne peuvent pas être utilisés (leur licence interdit tout usage, même dérivé, dans un produit Atlassian) ; les packs officiels des fournisseurs ne sont pas redistribuables en l'état. Représentez un service cloud par sa forme générique et indiquez-le dans `tech` (ex. `tech: AWS SQS`).
+- **Aucun pack d'icônes AWS / Azure / GCP n'est fourni.** Les icônes et stencils de draw.io ne peuvent pas être utilisés (leur licence interdit tout usage, même dérivé, dans un produit Atlassian), et les packs officiels des fournisseurs ne sont pas redistribuables. Vous pouvez quand même les utiliser : téléchargez le pack vous-même (par exemple les icônes d'architecture AWS) et importez le ZIP dans l'éditeur (voir « Icônes importées (`layout.icons`) »). Sans import, représentez un service cloud par sa forme générique et indiquez-le dans `tech` (ex. `tech: AWS SQS`).
 - `layout.nodes.<id>.style` accepte les alias `fill`, `stroke`, `color` (texte) et `width` (épaisseur), ou directement les clés de style maxGraph.
 
 ## Tracé des relations
@@ -412,7 +431,7 @@ L'éditeur (plugin Obsidian, puis app Confluence) se manipule comme draw.io ; il
 - **Accroche** : faire glisser l'extrémité d'une flèche le long du contour de la même boîte → `sourcePort` / `targetPort` ; le reste du tracé reste automatique.
 - **Premier plan / Arrière-plan / Avancer / Reculer** → `layout.nodes.<id>.z`. **Ranger en ligne / en colonne** : côte à côte ou l'une sous l'autre, écart de 40 px, centres alignés sur la première boîte.
 - **Calques** (panneau sous Format) : ajouter, renommer, masquer, verrouiller, monter/descendre, supprimer (les éléments reviennent au calque par défaut), mettre la sélection dans un calque → `layout.layers` et `layout.nodes.<id>.layer`.
-- **Forme…** → `layout.nodes.<id>.shape`. **Replacer** → supprime l'entrée `layout.nodes.<id>` et applique tout de suite le placement automatique à l'écran.
+- **Forme…** → `layout.nodes.<id>.shape`. **Replacer** → retire `x`, `y`, `w`, `h` de l'entrée `layout.nodes.<id>` (forme, style, ordre et calque restent ; l'entrée disparaît s'il ne reste rien) et applique tout de suite le placement automatique à l'écran.
 - Revenir à l'état initial (Annuler jusqu'au début) rend le texte d'origine à l'identique.
 - **Copier / Coller / Dupliquer** (Ctrl/Cmd+C, V, D) : copie les boîtes sélectionnées avec le contenu des zones et les relations **entre** éléments copiés (pas celles vers l'extérieur). Le collage crée de nouveaux éléments (`id` = `<type>-<n>`) avec `name`, `tech`, `description`, `ref`, propriétés, classes, forme, taille et format ; il est décalé de 20 px à chaque collage. Dans le même schéma, la copie va dans le même conteneur (ou le même calque) que l'original ; dans un autre schéma, dans le conteneur sous la copie. Les relations collées ont un tracé automatique.
 - **Pinceau** (🖌) : prend le format de la sélection ; l'objet sélectionné ensuite le reçoit, en **remplaçant** son format. Double-clic sur le pinceau : il reste actif jusqu'à Échap. D'une boîte vers une flèche (ou l'inverse), seuls les réglages communs passent (contour, épaisseur, trait, couleur du texte). Ctrl/Cmd+Maj+C / Ctrl/Cmd+Maj+V : copier / coller le style.
@@ -479,7 +498,7 @@ model:
 layout:
   nodes:
     zone-si: { x: 40, y: 40, w: 600, h: 400 }    # figé
-    gw: { x: 320, y: 140, w: 160, h: 60, shape: aws.api-gateway }
+    gw: { x: 320, y: 140, w: 160, h: 60, shape: tabler.api }
     # app et logs n'ont pas d'entrée : placés automatiquement
   edges:
     r1: { route: orthogonal, points: [[400, 260]] }

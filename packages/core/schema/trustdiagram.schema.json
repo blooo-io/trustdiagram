@@ -198,10 +198,10 @@
     "nodeLayout": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "x",
-        "y"
-      ],
+      "dependentRequired": {
+        "x": ["y"],
+        "y": ["x"]
+      },
       "properties": {
         "x": {
           "type": "number"
@@ -388,6 +388,16 @@
             "$ref": "#/$defs/noteLayout"
           },
           "description": "Annotations (post-it, bulle, texte libre, numéro d'étape) : dessin seul, hors du modèle."
+        },
+        "icons": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)*$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Icônes importées utilisées par le bloc : un SVG par identifiant de forme. Une icône trop grande, vide une fois nettoyée ou au nom d'une forme intégrée donne un avertissement et est ignorée."
         }
       }
     },

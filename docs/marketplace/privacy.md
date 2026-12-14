@@ -26,6 +26,8 @@ All calls go through the Confluence REST API on behalf of the signed-in user (`r
 
 The editor remembers two interface preferences in the user's browser (`localStorage`, inside the app's sandboxed frame): the editor mode (Simple or Advanced) and the interaction mode. They contain no personal data and never leave the browser. Clearing the browser's site data removes them.
 
+The editor also keeps the **icon libraries** that the user imports (ZIP files of SVG icons that the user downloaded) in the browser's IndexedDB, inside the app's sandboxed frame. They never leave the browser and contain no personal data. Clearing the browser's site data removes them. The icons the user places in a diagram are copied, cleaned, into the block of the Confluence page itself.
+
 ## Personal data
 
 The app does not collect, store, log or transfer personal data. Diagrams may contain whatever text page authors write in them (for example a person's name); that text stays in the Confluence page, under the site's own Atlassian data controls, like any other page content.

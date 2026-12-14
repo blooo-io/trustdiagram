@@ -40,9 +40,9 @@ drag, connect and restyle. Every change made with the mouse is written back into
 - **You need a sequence diagram, a Gantt chart or a pie chart**: use Mermaid. TrustDiagram only draws box-and-arrow
   diagrams today.
 - **Several people edit the same diagram at the same moment**: use Lucidchart.
-- **You need a very specific stencil** (AWS, Azure or Google Cloud icons, electrical, floor plans): use draw.io or
-  Lucidchart. TrustDiagram has general-purpose icons and the Scaleway product icons, but not the other cloud
-  providers' official icons, whose terms do not allow us to ship them.
+- **You need a very specific stencil** (electrical, floor plans): use draw.io or Lucidchart. TrustDiagram has
+  general-purpose icons and the Scaleway product icons. It does not ship the official AWS, Azure or Google Cloud
+  icons, whose terms do not allow us to, but you can import a pack you download yourself, such as the AWS one.
 
 ## When TrustDiagram is the better fit
 

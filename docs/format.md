@@ -94,16 +94,16 @@ layout:
     - { id: infra, name: Infrastructure }
     - { id: flux, name: Flux de données, visible: false, locked: true }
   nodes:                                         # key = element id
-    gw: { x: 320, y: 140, w: 160, h: 60, shape: aws.api-gateway, style: { fill: "#FFE6CC" } }
+    gw: { x: 320, y: 140, w: 160, h: 60, shape: tabler.api, style: { fill: "#FFE6CC" } }
   edges:                                         # key = relation id
     r1: { route: orthogonal, points: [[400, 260]], labelPos: [410, 250], style: { stroke: "#FF9900" } }
 ```
 
 - **Layers**: `layers` lists the layers from back to front (`id`, `name`, `visible`, `locked`); `nodes.<id>.layer` puts a **top-level** element in a layer (its children follow; an arrow follows its source). A hidden layer is **not drawn** in the render (nor are the arrows that touch its elements) but keeps its place in the auto layout; a locked layer cannot be edited in the editor. An unknown layer gives a warning.
 - **Stacking order**: `nodes.<id>.z` (integer, 0 by default); between siblings, the drawing order is layer, then `z`, then model order.
-- `nodes.<id>`: `x`, `y` required (top-left corner, **absolute coordinates** in pixels, integers); `w`, `h` optional; `shape` in `family.name` form (`k8s.pod`, `c4.person`, `network.firewall`; see "Shapes"); `style` = free key/value pairs.
+- `nodes.<id>`: `x`, `y` together (top-left corner, **absolute coordinates** in pixels, integers): without them the box is placed automatically but keeps its `shape`, `style`, `z` and `layer`; `w`, `h` optional; `shape` in `family.name` form (`k8s.pod`, `c4.person`, `network.firewall`; see "Shapes"); `style` = free key/value pairs.
 - `edges.<id>`: `route` (`orthogonal`, `straight`, `curved`), `points` (waypoints), `labelPos` (label center, absolute coordinates; by default, the middle of the path length), `sourcePort` / `targetPort` (fixed attachment on the outline of the source / target, relative position `[rx, ry]` with values from 0 to 1: `[1, 0.25]` = right edge, a quarter of the way down), `style`.
-- **Style** (`style` of a node or an arrow), readable keys: `fill` (color or `none`), `stroke` (outline or line color), `width` (thickness, 0.5 to 8), `dash` (`solid`, `dashed`, `dotted`), `color` (text color), for boxes `align` (text position: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`; `center` by default, and `top-left` for a zone or a group; no effect on icon shapes, whose text stays below the icon) and, for arrows, `start` / `end` (`none`, `block`, `open`, `diamond`, `oval`; in the editor, drawn buttons in Advanced mode). **Text** (boxes and arrows): `size` (name size in px, 8 to 48; 13 by default for a box, 11 for an arrow; the `[technology]` and line spacing follow the size), `font` (`sans`, `serif`, `mono`; by default the base font `layout.font`), `bold` (`true` / `false`; a box name is bold by default, an arrow label is not), `italic` and `underline` (`true`). Example: `style: { size: 16, italic: true, bold: false }`. An out-of-range value gives a warning; the render clamps or ignores it. Raw maxGraph style keys are still accepted.
+- **Style** (`style` of a node or an arrow), readable keys: `fill` (color or `none`), `stroke` (outline or line color), `width` (thickness, 0.5 to 8), `dash` (`solid`, `dashed`, `dotted`), `color` (text color), for boxes `align` (text position: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`; `center` by default, and `top-left` for a zone or a group; no effect on icon shapes, whose text stays below the icon) and, for arrows, `start` / `end` (`none`, `block`, `open`, `diamond`, `oval`; in the editor, drawn buttons in Advanced mode). **Text** (boxes and arrows): `size` (name size in px, 8 to 48; 13 by default for a box, 11 for an arrow; the `[technology]` and line spacing follow the size), `font` (`sans`, `serif`, `mono`; by default the base font `layout.font`), `bold` (`true` / `false`; a box name is bold by default, an arrow label is not), `italic` and `underline` (`true`). Example: `style: { size: 16, italic: true, bold: false }`. An out-of-range value gives a warning; the render clamps or ignores it. Raw maxGraph style keys are still accepted, except those that would load a resource (keys containing `image` such as `image` or `indicatorImage`, `shape: image` or `label`, a value with an address or `url(…)`): they are ignored, because a diagram makes no network request.
 - Each entry fits **on one line** (YAML flow style) to keep the section short and diffs readable.
 - An entry whose id no longer exists in `model` is **orphaned**: it produces a warning, is ignored in the render and is kept by the merge.
 
@@ -121,6 +121,25 @@ layout:
 - `x`, `y`, `w`, `h` required (absolute coordinates); `text` optional (`\n` = line break); `style` = the same readable keys as a box.
 - `shape`, one of four: `general.sticky` (sticky note, pale yellow), `general.callout` (speech bubble), `general.text` (free text, no outline, not bold), `general.step-number` (disc in the theme ink, white bold text). Another shape gives the warning `Unknown shape` and is drawn as `general.sticky`.
 - Drawn above everything else and included in the drawing frame. In the editor, the Annotation tiles of the palette create a note; it moves, resizes, takes a format and its text is edited in place like a box, but it cannot be connected.
+
+### Imported icons (`layout.icons`)
+
+`layout.icons` holds a **cleaned copy of the SVG icons** that the diagram's boxes use when the icon comes from a pack the user imported (for example the AWS pack, downloaded by the user). It makes the block self-contained: anyone who opens the note or the page sees the icons, without the pack. TrustDiagram does not ship these icons and does not redistribute them; they are supplied by the user.
+
+```yaml
+layout:
+  nodes:
+    queue: { x: 40, y: 40, shape: company.queue }
+  icons:                                         # key = shape id, value = the SVG as one string; written last in layout
+    company.queue: "<svg viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"8\" fill=\"#C03A64\"/></svg>"
+```
+
+- **Key**: `prefix.name`, matching `^[a-z0-9]+(\.[a-z0-9-]+)*$`; a box uses it as its `shape`. A key equal to a built-in shape is ignored (the built-in shape wins). Drawn like a built-in icon shape: icon above the label.
+- **Limits**: 32 KB per icon, 256 KB for the whole section (the 512 KB block limit still applies).
+- **Robustness**: an invalid icon (too large, empty after cleaning, key hiding a built-in shape) gives a **warning** at `/layout/icons/<key>` and is ignored, so the block stays valid; a box that uses it falls back to the `Unknown shape` handling. Only the structure is an error: a value that is not a string, or a key outside the pattern.
+- **Cleaning**: on reading, scripts, event handlers, external references (`href` / `xlink:href` other than `#id`, `url(http…)` in styles) and DTDs / entities are removed; gradients, `<defs>` and `<use href="#…">` are kept. The SVG is always drawn as an image (`data:image/svg+xml`), never inserted in the page. The editor does not rewrite an icon the user has not touched.
+- **Import**: in the editor, the Shapes palette imports a ZIP of SVG icons into a library stored by the host (browser storage in Confluence, plugin folder in Obsidian). Placing an icon copies its cleaned SVG here. Re-importing a pack replaces the library; diagrams already using it keep their copy.
+- **Older versions**: the format version stays `trustdiagram: 1`, but a TrustDiagram version older than this one **refuses** a block that has `layout.icons` (unknown key). Update every reader (plugin, app, CLI) to the latest version.
 
 ## Properties, classes and display rules
 
@@ -199,7 +218,7 @@ The render runs on each reader's side (Confluence macro, Obsidian): an oversized
 
 ## Auto layout
 
-Any element **without an entry** in `layout.nodes` is placed automatically at render time, deterministically (same result in Obsidian, Confluence and the CLI). It is written to `layout` ("pinned") only when you edit it or run "Pin layout". This is what keeps `layout` short.
+Any element **without a position** in `layout.nodes` (no entry, or an entry without `x`/`y`) is placed automatically at render time, deterministically (same result in Obsidian, Confluence and the CLI). It is written to `layout` ("pinned") only when you edit it or run "Pin layout". This is what keeps `layout` short.
 
 Engine: ELK `layered`, direction given by `layout.direction` (`right` by default; `down`, `left`, `up` like `LR`, `TB`, `RL`, `BT` in Mermaid), hierarchy included, orthogonal edges, `randomSeed: 1`, spacing 40 px, container padding: top 40, left 20, bottom 20, right 20.
 
@@ -245,7 +264,7 @@ V1 catalog:
 - **Colors**: white fill, text and border in the theme ink (see "Themes"); formatting set by hand and display rules change them. The `tags` field no longer exists: a block that contains it is rejected, with the way forward (a property and a rule).
 - **Relations**: `mode: async` or `event` → dotted line; label displayed as "`label` [`protocol`]".
 - **Unknown shape** (typo, or family not provided): the type's default shape is used and the warning `Unknown shape: "…"` is emitted (in French: `Forme inconnue : "…"`).
-- **No AWS / Azure / GCP cloud icons in V1.** draw.io icons and stencils cannot be used (their license forbids any use, even derived, in an Atlassian product); the vendors' official packs cannot be redistributed as is. Represent a cloud service with its generic shape and state it in `tech` (e.g. `tech: AWS SQS`).
+- **No AWS / Azure / GCP icon packs are shipped.** draw.io icons and stencils cannot be used (their license forbids any use, even derived, in an Atlassian product), and the vendors' official packs cannot be redistributed. You can still use them: download the pack yourself (for example the AWS architecture icons) and import the ZIP in the editor (see "Imported icons (`layout.icons`)"). Without an import, represent a cloud service with its generic shape and state it in `tech` (e.g. `tech: AWS SQS`).
 - `layout.nodes.<id>.style` accepts the aliases `fill`, `stroke`, `color` (text) and `width` (thickness), or maxGraph style keys directly.
 
 ## Relation routing
@@ -412,7 +431,7 @@ The editor (Obsidian plugin, then Confluence app) works like draw.io; it writes 
 - **Attachment**: dragging an arrow end along the outline of the same box → `sourcePort` / `targetPort`; the rest of the path stays automatic.
 - **Bring to front / Send to back / Bring forward / Send backward** → `layout.nodes.<id>.z`. **Arrange in a row / in a column**: side by side or one below the other, 40 px apart, centers aligned on the first box.
 - **Layers** (panel below Format): add, rename, hide, lock, move up/down, delete (the elements go back to the default layer), move the selection to a layer → `layout.layers` and `layout.nodes.<id>.layer`.
-- **Shape…** → `layout.nodes.<id>.shape`. **Reset position** → deletes the `layout.nodes.<id>` entry and applies the auto layout on screen right away.
+- **Shape…** → `layout.nodes.<id>.shape`. **Reset position** → removes `x`, `y`, `w`, `h` from the `layout.nodes.<id>` entry (shape, style, order and layer stay; the entry goes if nothing is left) and applies the auto layout on screen right away.
 - Going back to the initial state (Undo all the way) restores the original text exactly.
 - **Copy / Paste / Duplicate** (Ctrl/Cmd+C, V, D): copies the selected boxes with the content of zones and the relations **between** copied elements (not those to the outside). Pasting creates new elements (`id` = `<type>-<n>`) with `name`, `tech`, `description`, `ref`, properties, classes, shape, size and formatting; it is offset by 20 px on each paste. In the same diagram, the copy goes into the same container (or the same layer) as the original; in another diagram, into the container under the copy. Pasted relations have an automatic path.
 - **Format painter** (🖌): picks up the formatting of the selection; the next selected object receives it, **replacing** its formatting. Double-click the format painter: it stays active until Esc. From a box to an arrow (or the reverse), only the common settings carry over (outline, thickness, line, text color). Ctrl/Cmd+Shift+C / Ctrl/Cmd+Shift+V: copy / paste the style.
@@ -479,7 +498,7 @@ model:
 layout:
   nodes:
     zone-si: { x: 40, y: 40, w: 600, h: 400 }    # pinned
-    gw: { x: 320, y: 140, w: 160, h: 60, shape: aws.api-gateway }
+    gw: { x: 320, y: 140, w: 160, h: 60, shape: tabler.api }
     # app and logs have no entry: placed automatically
   edges:
     r1: { route: orthogonal, points: [[400, 260]] }

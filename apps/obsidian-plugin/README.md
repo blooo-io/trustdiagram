@@ -38,6 +38,16 @@ By hand, from a [GitHub release](https://github.com/blooo-io/trustdiagram/releas
 | Drag on the background / Shift + drag | Pan the diagram (hand) / selection rectangle |
 | Esc | Stop the format painter, otherwise close without saving |
 
+## Import icons
+
+TrustDiagram does not ship cloud-provider icons, but you can import a pack you downloaded yourself (for example the AWS architecture icons):
+
+1. In the editor, open the **Shapes** palette and click **Import ZIP** (the palette also links to **Get the AWS icons**).
+2. Choose the ZIP. The library appears in the palette; drag its icons onto the diagram. Importing the same pack again replaces the library.
+3. Save: the cleaned SVG of each icon you used is copied into the block (`layout.icons`), so the diagram displays everywhere without the library (see `docs/format.md`).
+
+Libraries are stored as files in the plugin folder, `icon-libraries/<prefix>.json`; nothing is sent over the network. Delete the file to remove a library.
+
 ## The editor interface
 
 - **Top bar**: title and identifier of the block, **Simple / Advanced** switch (remembered), undo / redo, *Save* (icon; a red dot signals unsaved changes; the editor stays open after saving), *Close* (× icon).
@@ -69,7 +79,7 @@ Four commands process **all the blocks** of the active note, without asking anyt
 | `trustdiagram:export` | Export the note's diagrams (SVG, PNG) | writes, for each valid block, an SVG (embedded fonts) and a PNG (×2); an invalid block gets no image (old ones are deleted) but gets its report |
 | `trustdiagram:lint` | Check the layout of the note's diagrams | writes the layout report of each block: the same as `trustdiagram lint --json` (see [`docs/format.md`](../../docs/format.md), "Layout check") |
 | `trustdiagram:relayout` | Recompute the layout of the note's diagrams | places and pins everything that is still automatic, then rewrites the blocks in the note |
-| `trustdiagram:relayout-reset` | Start over: recompute the whole layout of the note's diagrams | first removes all the pinned layout (`layout.nodes`, `layout.edges`), then recomputes and pins |
+| `trustdiagram:relayout-reset` | Start over: recompute the whole layout of the note's diagrams | first removes all the pinned geometry (positions, sizes, points, ports of `layout.nodes` and `layout.edges`; shapes, styles, order, layers and line types stay), then recomputes and pins |
 
 - **Output folder**: *Output folder* setting (*Settings → TrustDiagram*), `_trustdiagram` by default, created if needed. It is relative to the vault; an empty path or one with a `.` or `..` segment is replaced by the default (`exports.v2` is accepted, `exports/../x` is not).
 - **File names**: `<folder>/<note>.<block>.<extension>` (`svg`, `png`, `layout-report.json`) and `<folder>/<note>.status.json`. `<note>` is the note path without `.md`, with `/` becoming `__`; `<block>` is the block `id`, or `bloc-<n>` without an id, with `-2`, `-3`… for a duplicate; characters not allowed in a file name become `_`. The rules are the same as the CLI's (`docs/format.md`, "File names").
@@ -121,5 +131,5 @@ Four commands process **all the blocks** of the active note, without asking anyt
 
 - Desktop only (`isDesktopOnly`); mobile is not tested yet.
 - Moving a box does not yet move it to another zone (planned with the properties panel).
-- No AWS / Azure / GCP cloud icons (see `docs/LICENSES.md`).
+- No AWS / Azure / GCP cloud icons shipped (see `docs/LICENSES.md`); import the pack you downloaded yourself (see "Import icons").
 - No network access; publishing to Confluence comes in phase 5.

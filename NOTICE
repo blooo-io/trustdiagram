@@ -7,10 +7,31 @@ see LICENSE. "TrustDiagram" and "Blooo" are names and marks of Blooo SAS.
 This product bundles third-party software, each under its own license:
 - maxGraph (@maxgraph/core), Apache License 2.0
 - Kubernetes Icons Set, Apache License 2.0, Copyright The Kubernetes Authors
+- Material Symbols (Google), Apache License 2.0
+- Scaleway product icons (@ultraviolet/icons), Apache License 2.0, Copyright 2021 Scaleway
 - elkjs, Eclipse Public License 2.0 (source: https://github.com/kieler/elkjs)
 - Lucide, ISC License
 - yaml, ISC License
 - Ajv, svgpath, @noble/hashes, MIT License
+- Tabler Icons (@tabler/icons), MIT License, Copyright (c) 2020-2026 Paweł Kuna
+- htmlparser2, MIT License, Copyright 2010, 2011, Chris Winberry
+- dom-serializer, MIT License, Copyright (c) 2014 The cheeriojs contributors
+- fflate, MIT License, Copyright (c) 2026 Arjun Barrett
+- entities, domelementtype, domutils, BSD 2-Clause License, Copyright (c) Felix Böhm (license text below)
 - Arimo, Tinos and Cousine fonts, SIL Open Font License 1.1
 
 See docs/LICENSES.md for details.
+
+--- entities, domelementtype, domutils (BSD 2-Clause License) ---
+
+Copyright (c) Felix Böhm
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+THIS IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
