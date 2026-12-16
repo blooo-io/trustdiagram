@@ -40,10 +40,10 @@ By hand, from a [GitHub release](https://github.com/blooo-io/trustdiagram/releas
 
 ## Import icons
 
-TrustDiagram does not ship cloud-provider icons, but you can import a pack you downloaded yourself (for example the AWS architecture icons):
+TrustDiagram does not ship cloud-provider icons, but you can import a pack you downloaded yourself (the official AWS, Azure and Google Cloud packs are recognized as they are, with no prefix to type):
 
-1. In the editor, open the **Shapes** palette and click **Import ZIP** (the palette also links to **Get the AWS icons**).
-2. Choose the ZIP. The library appears in the palette; drag its icons onto the diagram. Importing the same pack again replaces the library.
+1. In the editor, open the **Shapes** palette and click **Import ZIP** (the palette also links to the AWS, Azure and Google Cloud icon pages).
+2. Choose the ZIP. The library appears in the palette; drag its icons onto the diagram. Importing the same pack again replaces the library; Google Cloud ships two ZIPs (product icons and category icons), which add up in one library.
 3. Save: the cleaned SVG of each icon you used is copied into the block (`layout.icons`), so the diagram displays everywhere without the library (see `docs/format.md`).
 
 Libraries are stored as files in the plugin folder, `icon-libraries/<prefix>.json`; nothing is sent over the network. Delete the file to remove a library.

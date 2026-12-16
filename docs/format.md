@@ -264,7 +264,7 @@ V1 catalog:
 - **Colors**: white fill, text and border in the theme ink (see "Themes"); formatting set by hand and display rules change them. The `tags` field no longer exists: a block that contains it is rejected, with the way forward (a property and a rule).
 - **Relations**: `mode: async` or `event` → dotted line; label displayed as "`label` [`protocol`]".
 - **Unknown shape** (typo, or family not provided): the type's default shape is used and the warning `Unknown shape: "…"` is emitted (in French: `Forme inconnue : "…"`).
-- **No AWS / Azure / GCP icon packs are shipped.** draw.io icons and stencils cannot be used (their license forbids any use, even derived, in an Atlassian product), and the vendors' official packs cannot be redistributed. You can still use them: download the pack yourself (for example the AWS architecture icons) and import the ZIP in the editor (see "Imported icons (`layout.icons`)"). Without an import, represent a cloud service with its generic shape and state it in `tech` (e.g. `tech: AWS SQS`).
+- **No AWS / Azure / GCP icon packs are shipped.** draw.io icons and stencils cannot be used (their license forbids any use, even derived, in an Atlassian product), and the vendors' official packs cannot be redistributed. You can still use them: download the pack yourself (the official AWS, Azure and Google Cloud packs are recognized as they are) and import the ZIP in the editor (see "Imported icons (`layout.icons`)"). Without an import, represent a cloud service with its generic shape and state it in `tech` (e.g. `tech: AWS SQS`).
 - `layout.nodes.<id>.style` accepts the aliases `fill`, `stroke`, `color` (text) and `width` (thickness), or maxGraph style keys directly.
 
 ## Relation routing

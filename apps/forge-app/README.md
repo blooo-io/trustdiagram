@@ -11,7 +11,7 @@ The interface follows the Confluence language: French if Confluence is in French
 3. On the published page, **Edit diagram** (top left of the diagram) opens the full-screen editor. **Save** creates a new version of the page where only the block has changed; the editor stays open.
 4. Properties, classes and display rules are edited as in Obsidian (see `docs/format.md`); the diagram on the page is recolored according to the rules.
 
-Import icons: TrustDiagram does not ship cloud-provider icons, but in the editor the **Shapes** palette has **Import ZIP** (and a **Get the AWS icons** link) to import a pack you downloaded yourself. The library is kept in the browser's IndexedDB, inside the app's sandboxed frame; it never leaves the browser, and clearing the site data removes it. When you save, the cleaned SVG of each icon you used is copied into the block (`layout.icons`), so the diagram displays for every reader of the page (see `docs/format.md`).
+Import icons: TrustDiagram does not ship cloud-provider icons, but in the editor the **Shapes** palette has **Import ZIP** (and links to the AWS, Azure and Google Cloud icon pages) to import a pack you downloaded yourself; the official AWS, Azure and Google Cloud packs are recognized as they are. The library is kept in the browser's IndexedDB, inside the app's sandboxed frame; it never leaves the browser, and clearing the site data removes it. When you save, the cleaned SVG of each icon you used is copied into the block (`layout.icons`), so the diagram displays for every reader of the page (see `docs/format.md`).
 
 Limits and safeguards:
 
