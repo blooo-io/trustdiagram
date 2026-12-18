@@ -1,0 +1,25 @@
+# Example: a sequence diagram (login). Lifelines come from layout.nodes.<id>.lifeline; messages keep model order.
+trustdiagram: 1
+id: connexion
+title: Connexion
+kind: flow
+model:
+  elements:
+    - { id: user, type: person, name: Utilisateur }
+    - { id: web, type: container, name: Application web }
+    - { id: api, type: container, name: API }
+    - { id: db, type: datastore, name: Base comptes }
+  relations:
+    - { id: m1, from: user, to: web, label: Saisit ses identifiants, mode: async }
+    - { id: m2, from: web, to: api, label: POST /login, mode: sync }
+    - { id: m3, from: api, to: db, label: Lire le compte, mode: sync }
+    - { id: m4, from: db, to: api, label: compte, mode: reply }
+    - { id: m5, from: api, to: api, label: Vérifier le mot de passe, mode: sync }
+    - { id: m6, from: api, to: web, label: 200 + jeton, mode: reply }
+    - { id: m7, from: web, to: user, label: Tableau de bord, mode: async }
+layout:
+  nodes:
+    user: { lifeline: true, shape: general.person }
+    web: { lifeline: true }
+    api: { lifeline: true }
+    db: { lifeline: true, shape: general.cylinder }

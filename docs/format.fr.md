@@ -29,7 +29,7 @@ Validation formelle : [`packages/core/schema/trustdiagram.schema.json`](../packa
 trustdiagram: 1                       # version du format (obligatoire)
 id: plateforme-llm-conteneurs       # identifiant stable du schéma (obligatoire), sert à la synchro
 title: Plateforme LLM — vue conteneurs
-kind: flow                     # flow (v1) ; sequence arrive en phase 6
+kind: flow                     # flow (les diagrammes de séquence sont aussi `kind: flow`, voir « Diagrammes de séquence »)
 description: Phrase ou paragraphe qui dit ce que montre la vue.
 model:
   elements: [...]              # obligatoire
@@ -77,7 +77,7 @@ Un élément est **conteneur** s'il a des `children` ou s'il est de type `zone` 
 | `from`, `to` | oui | id d'élément | Sens du flux principal ; un conteneur est une extrémité valide |
 | `label` | non | texte | Verbe ou nature du flux |
 | `protocol` | non | texte | `HTTPS`, `MCP`, `SQL`, `4G`… |
-| `mode` | non | `sync`, `async`, `event` | Appel synchrone, échange asynchrone (traces, envois différés), événement. **Absent = non précisé** : renseignez-le dès que vous le connaissez, un LLM ne le devine pas |
+| `mode` | non | `sync`, `async`, `event`, `reply` | Appel synchrone, échange asynchrone (traces, envois différés), événement, réponse (diagrammes de séquence). **Absent = non précisé** : renseignez-le dès que vous le connaissez, un LLM ne le devine pas |
 | `data` | non | liste de textes | Données échangées. Recommandé sur les flux principaux : c'est ce qui permet de répondre à « que transporte ce flux ? » |
 | `description` | non | texte | Précisions (authentification, contraintes, sécurité) |
 
@@ -118,7 +118,7 @@ layout:
     n2: { x: 10, y: 10, w: 36, h: 36, shape: general.step-number, text: "1", style: { fill: "#0E7C66" } }
 ```
 
-- `x`, `y`, `w`, `h` obligatoires (coordonnées absolues) ; `text` optionnel (`\n` = retour à la ligne) ; `style` = les mêmes clés lisibles qu'une boîte.
+- `x`, `y`, `w`, `h` obligatoires (coordonnées absolues), sauf pour une note accrochée d'un diagramme de séquence (voir « Diagrammes de séquence ») ; `text` optionnel (`\n` = retour à la ligne) ; `style` = les mêmes clés lisibles qu'une boîte.
 - `shape`, parmi quatre : `general.sticky` (post-it, jaune pâle), `general.callout` (bulle), `general.text` (texte libre, sans contour, pas en gras), `general.step-number` (disque à l'encre du thème, texte blanc en gras). Une autre forme donne l'avertissement `Forme inconnue` et se dessine en `general.sticky`.
 - Dessinées au-dessus de tout et comprises dans le cadrage du dessin. Dans l'éditeur, les tuiles Annotation de la palette créent une note ; elle se déplace, se redimensionne, prend un format et son texte se modifie sur place comme une boîte, mais elle ne se relie pas.
 
@@ -201,6 +201,90 @@ layout:
 - **Actions** (`then`) : `fill`, `stroke`, `width`, `dash`, `color` (couleur du texte), et `icon: { name, position, color? }` pour les boîtes, zones et groupes. Sur une relation, seules `stroke`, `width`, `dash` et `color` s'appliquent.
 - **Icône** : `position` parmi les 9 positions de `align` ; plusieurs icônes à la même position se rangent côte à côte vers l'intérieur ; une boîte à **taille automatique** réserve leur place (bande libre au-dessus et au-dessous du texte pour une icône en haut ou en bas, sur les côtés pour `left` / `right`), une boîte à taille figée (`w`, `h`) garde sa taille ; `color` vaut par défaut le `stroke` de la règle, sinon l'encre du thème. Noms disponibles (Lucide, licence ISC) : `shield-alert`, `shield-check`, `lock`, `lock-open`, `globe`, `triangle-alert`, `circle-alert`, `circle-check`, `circle-x`, `clock`, `flame`, `star`, `flag`, `bug`, `database`, `cloud`, `server`, `key-round`, `user`, `users`, `eye`, `eye-off`, `zap`, `wrench`, `archive`, `ban`, `info`, `badge-check`, `activity`, `gauge`, `hourglass`, `link`, `unlink`, `wifi-off`, `cpu`, `hard-drive`, `network`, `file-warning`, `trash-2`, `sparkles`.
 - **Robustesse** : une règle mal écrite ne bloque jamais le schéma. Sans nom ou sans condition, elle est ignorée ; une action mal formée (couleur qui n'est pas `#RRVVBB`, épaisseur hors 0,5–8, trait ou icône inconnus, champ inconnu) est ignorée seule. Chaque cas donne un avertissement avec son chemin (`/layout/rules/2/then/icon/name`). Les écritures sans ambiguïté sont corrigées : `width: "2"` vaut 2, `enabled: "false"` vaut false.
+
+## Diagrammes de séquence
+
+Un diagramme de séquence est un schéma `kind: flow` dont les participants sont dessinés en **lignes de vie** : leur forme habituelle en tête, une ligne pointillée verticale en dessous. Tout est facultatif ; un schéma sans ligne de vie ne change pas.
+
+| Où | Champ | Sens |
+|---|---|---|
+| `layout.nodes.<id>` | `lifeline: true` | L'élément est dessiné en ligne de vie. Toute forme convient. **Premier niveau seulement** : une ligne de vie imbriquée, ou qui a des enfants, est dessinée comme une boîte ordinaire et la vérification signale `lifeline_nested` |
+| `model.relations[].mode` | `sync`, `async`, `event`, `reply` | Style du message entre deux lignes de vie (ci-dessous) |
+| `layout.edges.<id>` | `y` | Hauteur du message (coordonnées du schéma). Absent : le message suit l'ordre du modèle, un pas sous le précédent |
+| `layout.fragments.<id>` | `{ type, label?, from, to, sections? }` | Bloc combiné. `type` : `alt`, `opt` ou `loop`. `from`, `to` : premier et dernier message couverts (ids de relations). `sections` : `[{ from, label? }]`, séparations d'un `alt`, chacune commençant au message `from` |
+| `layout.notes.<id>` | `anchor: { on, after }` | Note accrochée à droite de la ligne de vie `on`, sur une ligne réservée juste après le message `after`. `x`, `y`, `w`, `h` deviennent facultatifs ; la glisser dans l'éditeur la décroche (elle devient libre, avec `x`, `y`, `w`, `h`) |
+| `layout` | `numbering: true` | Préfixe « 1. », « 2. »… les messages, dans l'ordre |
+
+**Un message** est une relation dont les deux extrémités sont des lignes de vie (éventuellement la même : message vers soi-même, dessiné en boucle). Toute autre relation reste une flèche ordinaire. Les styles de message ne s'appliquent **qu'entre lignes de vie** ; ailleurs `async` et `event` restent en pointillé.
+
+| `mode` | Trait | Pointe |
+|---|---|---|
+| `sync` (défaut) | plein | triangle plein |
+| `async`, `event` | plein | ouverte |
+| `reply` | pointillé | ouverte |
+
+**Ordre.** Les messages sans `y` suivent l'ordre de `model.relations`, chacun un pas sous le précédent de la liste (un message placé après un message qui a un `y` se met un pas sous lui) ; ceux qui ont un `y` vont où il dit. L'éditeur ne réordonne jamais le modèle : un glissé ne touche que `layout`.
+
+**Barres d'activation : calculées, jamais écrites.** Un message `sync` de A vers B ouvre une barre sur B ; la `reply` suivante de B vers A la ferme. Sans réponse, pas de barre. Les barres imbriquées sur une même ligne de vie sont décalées vers la droite.
+
+**Constantes de placement** (`SEQUENCE` dans `packages/core/src/sequence.ts`, en pixels) :
+
+| Constante | Valeur | Sens |
+|---|---|---|
+| `left` | 20 | marge gauche |
+| `headTop` | 20 | haut des têtes |
+| `headBox` | 140 × 60 | tête d'une ligne de vie en `general.box`, ou sans forme quand la forme par défaut de son type est la boîte arrondie |
+| `minColumn` | 190 | écart minimal entre les axes de deux têtes voisines ; des têtes plus larges gardent au moins `minColumn − headBox.w` (50) entre leurs bords |
+| `labelMargin` | 50 | ajouté au plus long libellé entre deux têtes |
+| `firstGap` | 44 | premier message sous la tête la plus basse |
+| `step` | 44 | écart entre deux messages |
+| `fragmentHead` | 20 | place réservée avant le premier message d'un bloc |
+| `section` | 20 | place réservée avant une séparation |
+| `selfLoop` | 34 × 22 | boucle d'un message vers soi-même |
+| `fragmentEnd` | 14 | place réservée après le dernier message d'un bloc |
+| `noteRow` | 38 | ligne d'une note accrochée |
+| `tail` | 36 | ligne de vie sous l'élément le plus bas |
+| `fragmentMargin` | 70 | marge d'un bloc autour des lignes de vie touchées |
+| `bar` | 12 | largeur d'une barre d'activation |
+| `nest` | 6 | décalage d'une barre imbriquée |
+| `tooClose` | 20 | écart minimal entre deux messages, en plus de la place réservée entre eux (`messages_too_close`) |
+
+Une tête sans forme prend la forme par défaut de son type (`general.person` pour une `person`, la boîte arrondie pour un `system`, etc.) : la taille `headBox` pour une boîte ou une boîte arrondie, la taille par défaut de cette forme sinon. Une tête sans position se range de gauche à droite dans l'ordre du modèle, puis le placement est celui décrit ci-dessus ; les éléments ordinaires sans position sont placés sous la séquence.
+
+**Commandes.** *Ranger la séquence* (commande Obsidian `trustdiagram:tidy-sequence`, et bouton du même nom dans la barre d'outils de l'éditeur quand le schéma a des lignes de vie) réécrit les `y` de tous les messages à intervalle régulier, en gardant l'ordre visuel ; les colonnes ne bougent pas ; un seul geste annulable dans l'éditeur. *Recalculer* écrit les `y` encore absents ; *Repartir de zéro* les efface.
+
+**Édition.** Glisser une tête horizontalement (ses messages suivent) ; relier deux lignes de vie depuis la ligne pointillée crée un message à cette hauteur ; glisser un message vers le haut ou le bas ; le panneau du message change son libellé et son type, ajoute la réponse ou l'entoure d'un bloc ; supprimer une ligne de vie emporte ses messages, supprimer un message raccourcit les blocs qui le couvraient (un bloc vide disparaît) et libère les notes accrochées.
+
+**Anciennes versions.** La version du format reste `trustdiagram: 1`, mais une version de TrustDiagram plus ancienne **refuse** un bloc qui a `lifeline`, un `y` de message, `fragments`, `numbering`, un `anchor` de note ou `mode: reply` (clé ou valeur inconnue). Les schémas sans ligne de vie ne sont pas concernés. Mettez à jour tous les lecteurs (plugin, app, CLI) à la dernière version.
+
+Exemple (`examples/connexion-sequence.trustdiagram.yaml`) :
+
+```yaml
+trustdiagram: 1
+id: connexion
+title: Connexion
+kind: flow
+model:
+  elements:
+    - { id: user, type: person, name: Utilisateur }
+    - { id: web, type: container, name: Application web }
+    - { id: api, type: container, name: API }
+    - { id: db, type: datastore, name: Base comptes }
+  relations:
+    - { id: m1, from: user, to: web, label: Saisit ses identifiants, mode: async }
+    - { id: m2, from: web, to: api, label: POST /login, mode: sync }
+    - { id: m3, from: api, to: db, label: Lire le compte, mode: sync }
+    - { id: m4, from: db, to: api, label: compte, mode: reply }
+    - { id: m5, from: api, to: api, label: Vérifier le mot de passe, mode: sync }
+    - { id: m6, from: api, to: web, label: 200 + jeton, mode: reply }
+    - { id: m7, from: web, to: user, label: Tableau de bord, mode: async }
+layout:
+  nodes:
+    user: { lifeline: true, shape: general.person }
+    web: { lifeline: true }
+    api: { lifeline: true }
+    db: { lifeline: true, shape: general.cylinder }
+```
 
 ## Limites de taille
 
@@ -324,7 +408,7 @@ Le thème fixe les couleurs du schéma ; il se choisit **par bloc** (`layout.the
 
 Dans Obsidian, les commandes *Vérifier*, *Exporter*, *Recalculer* et *Repartir de zéro* lisent la note **sur le disque** et écrivent en dernier un fichier de statut (`noteSha256`, empreinte du texte lu) : voir le [README du plugin](../apps/obsidian-plugin/README.md), « Commandes sur la note active ».
 
-### Les 13 types d'anomalies
+### Les 20 types d'anomalies
 
 | Type | Gravité | Règle | Indication (`hint`) |
 |---|---|---|---|
@@ -341,6 +425,13 @@ Dans Obsidian, les commandes *Vérifier*, *Exporter*, *Recalculer* et *Repartir 
 | `edge_detour` | avertissement | le tracé fait plus de 2,5 fois la distance `direct` **et** plus de 200 px de plus qu'elle | aucune |
 | `edge_crossings` | information | deux flèches se croisent (c'est là que les sauts en arc sont dessinés) | aucune |
 | `edge_geometry_approximate` | information | le tracé n'est pas calculé par core (voir `exact` ci-dessous) | pour une flèche `straight` ou `curved` entre deux éléments qui ne s'emboîtent pas : `route: orthogonal` |
+| `reply_without_call` | avertissement | une `reply` ne ferme aucun appel ouvert (aucun message `sync` antérieur en sens inverse) | faire précéder la réponse d'un message `sync`, ou en faire un `async` |
+| `reply_outside_lifelines` | avertissement | une `reply` a une extrémité qui n'est pas une ligne de vie | ajouter `lifeline: true` à cet élément, ou changer le mode |
+| `fragment_invalid` | erreur | un bloc cite un message inconnu, commence après sa fin, a une séparation hors de lui, ou le diagramme n'a aucune ligne de vie | corriger `from`, `to` et `sections` ; marquer les participants `lifeline: true` |
+| `fragment_overlap` | erreur | deux blocs se chevauchent sans que l'un contienne l'autre | les emboîter ou les séparer |
+| `messages_too_close` | avertissement | deux messages consécutifs à moins de 20 px (`SEQUENCE.tooClose`), en plus de la place réservée entre eux (note accrochée, boucle, fin ou début de bloc, séparation), ou dessinés dans le mauvais ordre | descendre le second (`y`), ou retirer son `y` |
+| `note_anchor_unknown` | erreur | une note accrochée cite une ligne de vie ou un message inconnu, ou le diagramme n'a aucune ligne de vie | l'accrocher à une ligne de vie (`on`) et à un message (`after`) du diagramme |
+| `lifeline_nested` | erreur | une ligne de vie est dans un conteneur ou a des enfants (elle est dessinée comme une boîte ordinaire) | la sortir de son conteneur, ou retirer `lifeline: true` |
 
 Précisions :
 

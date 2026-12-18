@@ -28,7 +28,7 @@
         "flow",
         "sequence"
       ],
-      "description": "flow : boîtes et flèches ; sequence : diagramme de séquence (phase 6)."
+      "description": "flow : boîtes et flèches, y compris les diagrammes de séquence (lifeline: true sur les participants dans layout.nodes) ; sequence : réservé, refusé."
     },
     "description": {
       "type": "string"
@@ -175,7 +175,8 @@
           "enum": [
             "sync",
             "async",
-            "event"
+            "event",
+            "reply"
           ]
         },
         "data": {
@@ -231,6 +232,10 @@
         "layer": {
           "$ref": "#/$defs/id",
           "description": "Calque de l'élément (premier niveau ; les enfants héritent)."
+        },
+        "lifeline": {
+          "type": "boolean",
+          "description": "Dessiné en ligne de vie (diagramme de séquence)."
         }
       }
     },
@@ -238,6 +243,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "y": {
+          "type": "number",
+          "description": "Hauteur du message dans un diagramme de séquence."
+        },
         "route": {
           "enum": [
             "orthogonal",
@@ -389,6 +398,20 @@
           },
           "description": "Annotations (post-it, bulle, texte libre, numéro d'étape) : dessin seul, hors du modèle."
         },
+        "numbering": {
+          "type": "boolean",
+          "description": "Préfixe « 1. », « 2. »… les messages d'un diagramme de séquence."
+        },
+        "fragments": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/fragmentLayout"
+          },
+          "description": "Blocs combinés (alt, opt, loop) d'un diagramme de séquence, par id."
+        },
         "icons": {
           "type": "object",
           "propertyNames": {
@@ -431,17 +454,47 @@
         }
       }
     },
+    "fragmentLayout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "from", "to"],
+      "properties": {
+        "type": { "enum": ["alt", "opt", "loop"] },
+        "label": { "type": "string" },
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from"],
+            "properties": {
+              "from": { "$ref": "#/$defs/id" },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
     "noteLayout": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "x",
-        "y",
-        "w",
-        "h",
-        "shape"
+      "oneOf": [
+        { "required": ["x", "y", "w", "h", "shape"], "not": { "required": ["anchor"] } },
+        { "required": ["anchor", "shape"] }
       ],
       "properties": {
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["on", "after"],
+          "properties": {
+            "on": { "$ref": "#/$defs/id" },
+            "after": { "$ref": "#/$defs/id" }
+          },
+          "description": "Note accrochée : à droite de la ligne de vie « on », juste après le message « after »."
+        },
         "x": {
           "type": "number"
         },

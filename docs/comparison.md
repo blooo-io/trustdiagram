@@ -37,7 +37,7 @@ drag, connect and restyle. Every change made with the mouse is written back into
 
 ## When to choose another tool
 
-- **You need a sequence diagram, a Gantt chart or a pie chart**: use Mermaid. TrustDiagram only draws box-and-arrow
+- **You need a Gantt chart or a pie chart**: use Mermaid. TrustDiagram only draws box-and-arrow and sequence
   diagrams today.
 - **Several people edit the same diagram at the same moment**: use Lucidchart.
 - **You need a very specific stencil** (electrical, floor plans): use draw.io or Lucidchart. TrustDiagram has

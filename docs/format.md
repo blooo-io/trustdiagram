@@ -29,7 +29,7 @@ Formal validation: [`packages/core/schema/trustdiagram.schema.json`](../packages
 trustdiagram: 1                       # format version (required)
 id: plateforme-llm-conteneurs       # stable diagram identifier (required), used for sync
 title: Plateforme LLM — vue conteneurs
-kind: flow                     # flow (v1); sequence comes in phase 6
+kind: flow                     # flow (sequence diagrams are `kind: flow` too, see "Sequence diagrams")
 description: Phrase ou paragraphe qui dit ce que montre la vue.
 model:
   elements: [...]              # required
@@ -77,7 +77,7 @@ An element is a **container** if it has `children` or if its type is `zone` or `
 | `from`, `to` | yes | element id | Direction of the main flow; a container is a valid end |
 | `label` | no | text | Verb or nature of the flow |
 | `protocol` | no | text | `HTTPS`, `MCP`, `SQL`, `4G`… |
-| `mode` | no | `sync`, `async`, `event` | Synchronous call, asynchronous exchange (traces, deferred sends), event. **Missing = not specified**: fill it in as soon as you know it, an LLM does not guess it |
+| `mode` | no | `sync`, `async`, `event`, `reply` | Synchronous call, asynchronous exchange (traces, deferred sends), event, reply (sequence diagrams). **Missing = not specified**: fill it in as soon as you know it, an LLM does not guess it |
 | `data` | no | list of texts | Data exchanged. Recommended on the main flows: it answers "what does this flow carry?" |
 | `description` | no | text | Details (authentication, constraints, security) |
 
@@ -118,7 +118,7 @@ layout:
     n2: { x: 10, y: 10, w: 36, h: 36, shape: general.step-number, text: "1", style: { fill: "#0E7C66" } }
 ```
 
-- `x`, `y`, `w`, `h` required (absolute coordinates); `text` optional (`\n` = line break); `style` = the same readable keys as a box.
+- `x`, `y`, `w`, `h` required (absolute coordinates), except for a note anchored in a sequence diagram (see "Sequence diagrams"); `text` optional (`\n` = line break); `style` = the same readable keys as a box.
 - `shape`, one of four: `general.sticky` (sticky note, pale yellow), `general.callout` (speech bubble), `general.text` (free text, no outline, not bold), `general.step-number` (disc in the theme ink, white bold text). Another shape gives the warning `Unknown shape` and is drawn as `general.sticky`.
 - Drawn above everything else and included in the drawing frame. In the editor, the Annotation tiles of the palette create a note; it moves, resizes, takes a format and its text is edited in place like a box, but it cannot be connected.
 
@@ -201,6 +201,90 @@ layout:
 - **Actions** (`then`): `fill`, `stroke`, `width`, `dash`, `color` (text color), and `icon: { name, position, color? }` for boxes, zones and groups. On a relation, only `stroke`, `width`, `dash` and `color` apply.
 - **Icon**: `position` is one of the 9 `align` positions; several icons at the same position line up side by side, toward the inside; an **auto-sized** box reserves room for them (a free band above and below the text for a top or bottom icon, on the sides for `left` / `right`), a box with a fixed size (`w`, `h`) keeps its size; `color` defaults to the rule's `stroke`, otherwise the theme ink. Available names (Lucide, ISC license): `shield-alert`, `shield-check`, `lock`, `lock-open`, `globe`, `triangle-alert`, `circle-alert`, `circle-check`, `circle-x`, `clock`, `flame`, `star`, `flag`, `bug`, `database`, `cloud`, `server`, `key-round`, `user`, `users`, `eye`, `eye-off`, `zap`, `wrench`, `archive`, `ban`, `info`, `badge-check`, `activity`, `gauge`, `hourglass`, `link`, `unlink`, `wifi-off`, `cpu`, `hard-drive`, `network`, `file-warning`, `trash-2`, `sparkles`.
 - **Robustness**: a badly written rule never blocks the diagram. Without a name or a condition, it is ignored; a malformed action (color that is not `#RRGGBB`, thickness outside 0.5–8, unknown line or icon, unknown field) is ignored on its own. Each case gives a warning with its path (`/layout/rules/2/then/icon/name`). Unambiguous spellings are corrected: `width: "2"` means 2, `enabled: "false"` means false.
+
+## Sequence diagrams
+
+A sequence diagram is a `kind: flow` diagram whose participants are drawn as **lifelines**: their usual shape on top, a dashed vertical line below. Everything below is optional; a diagram without a lifeline is unchanged.
+
+| Where | Field | Meaning |
+|---|---|---|
+| `layout.nodes.<id>` | `lifeline: true` | The element is drawn as a lifeline. Any shape works. **Top level only**: a nested lifeline, or one with children, is drawn as an ordinary box and the check reports `lifeline_nested` |
+| `model.relations[].mode` | `sync`, `async`, `event`, `reply` | Message style between two lifelines (below) |
+| `layout.edges.<id>` | `y` | Height of the message (diagram coordinates). Without it, the message follows model order, one step below the previous one |
+| `layout.fragments.<id>` | `{ type, label?, from, to, sections? }` | Combined fragment. `type`: `alt`, `opt` or `loop`. `from`, `to`: first and last message covered (relation ids). `sections`: `[{ from, label? }]`, the dividers of an `alt`, each starting at message `from` |
+| `layout.notes.<id>` | `anchor: { on, after }` | Note anchored to the right of lifeline `on`, on a row reserved just after message `after`. `x`, `y`, `w`, `h` become optional; dragging the note in the editor detaches it (it becomes free, with `x`, `y`, `w`, `h`) |
+| `layout` | `numbering: true` | Prefixes the messages "1.", "2."… in order |
+
+**A message** is a relation whose two ends are lifelines (possibly the same one: a message to itself, drawn as a loop). Any other relation stays an ordinary arrow. Message styles apply **only between lifelines**; elsewhere `async` and `event` stay dashed.
+
+| `mode` | Line | Head |
+|---|---|---|
+| `sync` (default) | solid | filled triangle |
+| `async`, `event` | solid | open |
+| `reply` | dashed | open |
+
+**Order.** Messages without `y` follow the order of `model.relations`, each one step below the previous one in the list (a message placed after one that has a `y` goes one step below it); messages with a `y` go where it says. The editor never reorders the model: a drag only touches `layout`.
+
+**Activation bars are computed, never written.** A `sync` message from A to B opens a bar on B; the next `reply` from B to A closes it. Without a reply, no bar. Nested bars on one lifeline are shifted right.
+
+**Placement constants** (`SEQUENCE` in `packages/core/src/sequence.ts`, in pixels):
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `left` | 20 | left margin |
+| `headTop` | 20 | top of the heads |
+| `headBox` | 140 × 60 | head of a lifeline drawn as `general.box`, or with no shape when its type's default is the rounded box |
+| `minColumn` | 190 | minimum gap between the axes of two neighbouring heads; wider heads keep at least `minColumn − headBox.w` (50) between their edges |
+| `labelMargin` | 50 | added to the longest label between two heads |
+| `firstGap` | 44 | first message below the lowest head |
+| `step` | 44 | gap between two messages |
+| `fragmentHead` | 20 | reserved before the first message of a fragment |
+| `section` | 20 | reserved before a divider |
+| `selfLoop` | 34 × 22 | loop of a message to itself |
+| `fragmentEnd` | 14 | reserved after the last message of a fragment |
+| `noteRow` | 38 | row of an anchored note |
+| `tail` | 36 | lifeline below the lowest element |
+| `fragmentMargin` | 70 | fragment margin around the lifelines it touches |
+| `bar` | 12 | width of an activation bar |
+| `nest` | 6 | shift of a nested bar |
+| `tooClose` | 20 | minimum gap between two messages, on top of the room reserved between them (`messages_too_close`) |
+
+A head with no shape takes its type's default shape (`general.person` for a `person`, the rounded box for a `system`, etc.): the `headBox` size for a box or a rounded box, that shape's default size otherwise. A head without a position goes left to right in model order, then the placement is the one described above; ordinary elements without a position are placed under the sequence.
+
+**Commands.** *Tidy the sequence* (Obsidian command `trustdiagram:tidy-sequence`, and the button of the same name in the editor toolbar when the diagram has lifelines) rewrites the `y` of all messages at regular intervals, keeping the visual order; columns do not move; one undo step in the editor. *Recompute* writes the missing `y`; *Start over* removes them.
+
+**Editing.** Drag a head horizontally (its messages follow); connect two lifelines from the dashed line to create a message at that height; drag a message up or down; the message panel changes its label and type, adds the reply, or wraps it in a block; deleting a lifeline removes its messages, deleting a message shortens the fragments covering it (an empty fragment disappears) and frees the notes anchored to it.
+
+**Older versions.** The format version stays `trustdiagram: 1`, but a TrustDiagram version older than this one **refuses** a block that has `lifeline`, a message `y`, `fragments`, `numbering`, a note `anchor` or `mode: reply` (unknown key or value). Diagrams without lifelines are unaffected. Update every reader (plugin, app, CLI) to the latest version.
+
+Example (`examples/connexion-sequence.trustdiagram.yaml`):
+
+```yaml
+trustdiagram: 1
+id: connexion
+title: Connexion
+kind: flow
+model:
+  elements:
+    - { id: user, type: person, name: Utilisateur }
+    - { id: web, type: container, name: Application web }
+    - { id: api, type: container, name: API }
+    - { id: db, type: datastore, name: Base comptes }
+  relations:
+    - { id: m1, from: user, to: web, label: Saisit ses identifiants, mode: async }
+    - { id: m2, from: web, to: api, label: POST /login, mode: sync }
+    - { id: m3, from: api, to: db, label: Lire le compte, mode: sync }
+    - { id: m4, from: db, to: api, label: compte, mode: reply }
+    - { id: m5, from: api, to: api, label: Vérifier le mot de passe, mode: sync }
+    - { id: m6, from: api, to: web, label: 200 + jeton, mode: reply }
+    - { id: m7, from: web, to: user, label: Tableau de bord, mode: async }
+layout:
+  nodes:
+    user: { lifeline: true, shape: general.person }
+    web: { lifeline: true }
+    api: { lifeline: true }
+    db: { lifeline: true, shape: general.cylinder }
+```
 
 ## Size limits
 
@@ -324,7 +408,7 @@ The theme sets the diagram colors; it is chosen **per block** (`layout.theme`). 
 
 In Obsidian, the *Check*, *Export*, *Recompute* and *Start over* commands read the note **from disk** and write a status file last (`noteSha256`, hash of the text read): see the [plugin README](../apps/obsidian-plugin/README.md), "Commands on the active note".
 
-### The 13 anomaly types
+### The 20 anomaly types
 
 | Type | Severity | Rule | Hint (`hint`) |
 |---|---|---|---|
@@ -341,6 +425,13 @@ In Obsidian, the *Check*, *Export*, *Recompute* and *Start over* commands read t
 | `edge_detour` | warning | the path is more than 2.5 times the `direct` distance **and** more than 200 px longer than it | none |
 | `edge_crossings` | info | two arrows cross (this is where the arc jumps are drawn) | none |
 | `edge_geometry_approximate` | info | the path is not computed by core (see `exact` below) | for a `straight` or `curved` arrow between two elements that are not nested: `route: orthogonal` |
+| `reply_without_call` | warning | a `reply` closes no open call (no earlier `sync` message in the opposite direction) | precede the reply with a `sync` message, or make it `async` |
+| `reply_outside_lifelines` | warning | a `reply` has an end that is not a lifeline | add `lifeline: true` to that element, or change the mode |
+| `fragment_invalid` | error | a fragment cites an unknown message, starts after its end, has a section outside it, or the diagram has no lifeline | fix `from`, `to` and `sections`; mark the participants `lifeline: true` |
+| `fragment_overlap` | error | two fragments overlap without one containing the other | nest them or separate them |
+| `messages_too_close` | warning | two consecutive messages less than 20 px apart (`SEQUENCE.tooClose`), on top of the room reserved between them (anchored note, loop, fragment end or start, divider), or drawn in the wrong order | move the second one down (`y`), or drop its `y` |
+| `note_anchor_unknown` | error | an anchored note cites an unknown lifeline or message, or the diagram has no lifeline | anchor it to a lifeline (`on`) and a message (`after`) of the diagram |
+| `lifeline_nested` | error | a lifeline is inside a container or has children (it is drawn as an ordinary box) | take it out of its container, or remove `lifeline: true` |
 
 Details:
 
